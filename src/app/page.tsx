@@ -2,6 +2,8 @@
 
 import { FormEvent, useState } from "react";
 
+import { ReceiptLookup, saveReceipt } from "./receipts";
+
 type Category =
   "Leakage" | "Flooding" | "Water shortage" | "Contaminated water";
 type Screen =
@@ -87,15 +89,23 @@ export default function Home() {
   const [reason, setReason] = useState("No water supply");
   const [deliveryTime, setDeliveryTime] = useState("As soon as possible");
 
+  const [saveError, setSaveError] = useState(false);
+
   function submitReport(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setComplaintId(`AN-${Math.floor(1000 + Math.random() * 9000)}`);
+    const id = saveReceipt("AN", `Under review · ${category} · ${area} · ${urgency}`);
+    setSaveError(!id);
+    if (!id) return;
+    setComplaintId(id);
     setScreen("success");
   }
 
   function submitTanker(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setTankerId(`TK-${Math.floor(1000 + Math.random() * 9000)}`);
+    const id = saveReceipt("TK", `Submitted · ${quantity} · ${tankerArea} · ${deliveryTime}`);
+    setSaveError(!id);
+    if (!id) return;
+    setTankerId(id);
     setScreen("tanker-success");
   }
 
@@ -104,7 +114,7 @@ export default function Home() {
       <main className="min-h-screen bg-[#f5f8fc] px-6 py-6 text-slate-950 lg:px-10">
         <div className="mx-auto max-w-3xl">
           <button
-            onClick={() => setScreen("home")}
+            onClick={() => { setSaveError(false); setScreen("home"); }}
             className="mb-8 text-sm font-bold text-blue-700"
           >
             ← Back to AquaNexus
@@ -202,6 +212,7 @@ export default function Home() {
                   />
                 </label>
               </div>
+              {saveError && <p role="alert">Could not save your receipt. Check browser storage and try again.</p>}
               <button
                 type="submit"
                 className="w-full rounded-xl bg-[#0d6efd] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-200 transition hover:bg-blue-700"
@@ -243,7 +254,7 @@ export default function Home() {
             </p>
           </div>
           <button
-            onClick={() => setScreen("home")}
+            onClick={() => { setSaveError(false); setScreen("home"); }}
             className="mt-7 w-full rounded-xl bg-[#0d6efd] px-5 py-3.5 text-sm font-bold text-white"
           >
             Return home
@@ -257,7 +268,7 @@ export default function Home() {
       <main className="min-h-screen bg-[#f5f8fc] px-6 py-6 text-slate-950 lg:px-10">
         <div className="mx-auto max-w-3xl">
           <button
-            onClick={() => setScreen("home")}
+            onClick={() => { setSaveError(false); setScreen("home"); }}
             className="mb-8 text-sm font-bold text-blue-700"
           >
             ← Back to AquaNexus
@@ -334,6 +345,7 @@ export default function Home() {
                   <option>Tomorrow morning</option>
                 </select>
               </div>
+              {saveError && <p role="alert">Could not save your receipt. Check browser storage and try again.</p>}
               <button
                 type="submit"
                 className="w-full rounded-xl bg-[#0d6efd] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-200 transition hover:bg-blue-700"
@@ -372,7 +384,7 @@ export default function Home() {
             </p>
           </div>
           <button
-            onClick={() => setScreen("home")}
+            onClick={() => { setSaveError(false); setScreen("home"); }}
             className="mt-7 w-full rounded-xl bg-[#0d6efd] px-5 py-3.5 text-sm font-bold text-white"
           >
             Return home
@@ -386,7 +398,7 @@ export default function Home() {
       <main className="min-h-screen bg-[#f5f8fc] px-6 py-6 text-slate-950 lg:px-10">
         <div className="mx-auto max-w-4xl">
           <button
-            onClick={() => setScreen("home")}
+            onClick={() => { setSaveError(false); setScreen("home"); }}
             className="mb-8 text-sm font-bold text-blue-700"
           >
             ← Back to AquaNexus
@@ -398,6 +410,7 @@ export default function Home() {
           <p className="mt-2 text-slate-500">
             Track your reports and water delivery requests in one place.
           </p>
+          <ReceiptLookup />
           <div className="mt-8 space-y-4">
             {complaintId ? (
               <RequestCard
