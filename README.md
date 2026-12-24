@@ -1,66 +1,20 @@
-# AquaNexus
+# AquaNexus • Paani Alert
+Karachi residents can record leaks, flooding and water shortages, request tankers, and follow a case by ID. A demo operator can prioritize and update cases. Created for CodeStorm Karachi.
 
-AquaNexus is a Karachi-focused civic water and rain problem reporting platform built for the Saylani Mass IT hackathon track:
+## Run
+Use Node 22 or 24 and npm. Run `npm ci` then `npm run dev`. Open http://localhost:3000. For a standalone manual demo open public/AquaNexus.html in Chrome. For production run `npm run lint`, `npm run build`, then `npm start`.
 
-> **Paani Alert – Water and Rain**
+## Demo
+1. Report a flooded road in Nazimabad. Copy the ID and refresh.
+2. Select Map and filter by Flooding. Check the new report and open count.
+3. Mark it Assigned under Response. Find the ID under Track.
+4. Request a tanker in Gulshan. Check the separate tracking ID.
+5. Resolve the first case under Response. Confirm its status and reduced open count.
 
-Residents can report water leakages, flooding, water shortages and other water-related problems, request water tankers, and track the progress of their complaints. A response dashboard helps teams prioritize and manage reports by location, urgency and status.
+## Implementation and limits
+Next.js App Router and TypeScript serve a standalone HTML/CSS/JavaScript client. Browser localStorage keeps fictional demo cases on one device and origin. The operator is simulated with no login. No live dispatch, sensors, external alerts, or municipal integration. Use fictional data only.
 
-## Hackathon problem
+Map positions are schematic. Open reports change counts, not simulated risk scores. Rank uses 40% wetness, 35% paving and 25% drainage constraints on illustrative scales. The runoff coefficient is 0.05 + 0.9 × paved fraction. The scenario uses 50 mm rain across 10,000 m². Example detention volume adds 20% to runoff, rounded up. These numbers are neither measured recovery nor engineering designs.
 
-Karachi communities face water shortages, leaking lines, rainwater flooding and limited access to timely support. AquaNexus brings reporting, tracking and response into one simple flow.
-
-## MVP features
-
-- Water leakage, flooding and water shortage reporting
-- Water tanker requests
-- Complaint and request status tracking
-- Karachi alerts map with issue filters
-- Admin response dashboard
-- Demo-ready local data with a clear path to a persistent backend
-
-## Judging criteria alignment
-
-| Criterion | How AquaNexus addresses it |
-| --- | --- |
-| Problem understanding | Focuses on Karachi's water shortages, leakages, flooding and accessibility problems. |
-| Innovation | Combines citizen reporting, location-based alerts, tanker requests and response prioritization. |
-| Technical implementation | Uses a structured Next.js application with reusable components and typed demo data. |
-| Real-world impact | Gives residents a practical reporting channel and response teams actionable information. |
-| Presentation and demonstration | Demonstrates reporting, tracking, tanker requests and admin status updates end to end. |
-
-## Product flow
-
-```text
-Citizen home -> Report / Request tanker -> Tracking ID -> Status tracking
-             -> Karachi alerts map -> Admin dashboard -> Response update
-```
-
-## Technology
-
-- Next.js App Router
-- TypeScript
-- Tailwind CSS
-- Responsive web UI
-- Demo data for the hackathon prototype
-
-## Run locally
-
-```bash
-npm install
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000).
-
-## Build verification
-
-```bash
-npm run lint
-npm run build
-```
-
-## Scope note
-
-The hackathon MVP uses controlled demo data so the complete product journey can be demonstrated reliably. A production version would connect reports, locations, images, notifications and tanker dispatch to a secure backend with role-based access.
-
+## Optional Gemini
+For a local server demo put GEMINI_API_KEY and optionally GEMINI_MODEL in .env.local and restart. The API route sends complaint text to Google only on explicit suggestion, or the selected zone for a plain-language explanation. Field choices are limited to known options. Review manually. No image input. The client computes the figures. Without credentials the manual workflow works. Keep keys out of Git. Leave credentials unset on public deployments until access controls and rate limits are added.
