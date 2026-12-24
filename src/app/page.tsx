@@ -4,7 +4,8 @@ import { FormEvent, useState } from "react";
 
 type Category =
   "Leakage" | "Flooding" | "Water shortage" | "Contaminated water";
-type Screen = "home" | "report" | "success" | "tanker" | "tanker-success";
+type Screen =
+  "home" | "report" | "success" | "tanker" | "tanker-success" | "requests";
 const categories: { icon: string; label: Category; help: string }[] = [
   { icon: "💧", label: "Leakage", help: "Broken pipe or leaking water line" },
   { icon: "🌧️", label: "Flooding", help: "Rainwater collected on your street" },
@@ -19,6 +20,58 @@ const categories: { icon: string; label: Category; help: string }[] = [
     help: "Dirty, unsafe or unusual water",
   },
 ];
+
+function RequestCard({
+  icon,
+  title,
+  id,
+  location,
+  status,
+  type,
+}: {
+  icon: string;
+  title: string;
+  id: string;
+  location: string;
+  status: string;
+  type: string;
+}) {
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex gap-4">
+          <span className="grid h-12 w-12 place-items-center rounded-xl bg-blue-50 text-xl">
+            {icon}
+          </span>
+          <div>
+            <p className="font-bold">{title}</p>
+            <p className="mt-1 text-sm text-slate-500">
+              {id} · {location}
+            </p>
+          </div>
+        </div>
+        <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-700">
+          {status}
+        </span>
+      </div>
+      <div className="mt-6 flex items-center gap-2">
+        <div className="h-2 flex-1 rounded-full bg-blue-500" />
+        <div className="h-2 flex-1 rounded-full bg-blue-500" />
+        <div
+          className={`h-2 flex-1 rounded-full ${status === "Resolved" ? "bg-emerald-500" : "bg-slate-200"}`}
+        />
+        <span className="ml-2 text-xs font-semibold text-slate-400">
+          {type}
+        </span>
+      </div>
+      <div className="mt-3 flex justify-between text-xs text-slate-400">
+        <span>Submitted</span>
+        <span>Under review</span>
+        <span>Resolved</span>
+      </div>
+    </div>
+  );
+}
 
 export default function Home() {
   const [screen, setScreen] = useState<Screen>("home");
@@ -328,6 +381,67 @@ export default function Home() {
       </main>
     );
 
+  if (screen === "requests")
+    return (
+      <main className="min-h-screen bg-[#f5f8fc] px-6 py-6 text-slate-950 lg:px-10">
+        <div className="mx-auto max-w-4xl">
+          <button
+            onClick={() => setScreen("home")}
+            className="mb-8 text-sm font-bold text-blue-700"
+          >
+            ← Back to AquaNexus
+          </button>
+          <p className="text-sm font-bold text-blue-600">Your activity</p>
+          <h1 className="mt-2 text-3xl font-bold tracking-tight">
+            My requests
+          </h1>
+          <p className="mt-2 text-slate-500">
+            Track your reports and water delivery requests in one place.
+          </p>
+          <div className="mt-8 space-y-4">
+            {complaintId ? (
+              <RequestCard
+                icon="💧"
+                title={`${category} report`}
+                id={complaintId}
+                location={area}
+                status="Under review"
+                type="Complaint"
+              />
+            ) : (
+              <RequestCard
+                icon="🌧️"
+                title="Street flooding report"
+                id="AN-2148"
+                location="Gulshan-e-Iqbal, Block 7"
+                status="Team assigned"
+                type="Complaint"
+              />
+            )}
+            {tankerId ? (
+              <RequestCard
+                icon="🚚"
+                title="Water tanker request"
+                id={tankerId}
+                location={tankerArea}
+                status="Submitted"
+                type="Tanker"
+              />
+            ) : (
+              <RequestCard
+                icon="🚚"
+                title="Water tanker request"
+                id="TK-1842"
+                location="North Nazimabad, Block H"
+                status="In progress"
+                type="Tanker"
+              />
+            )}
+          </div>
+        </div>
+      </main>
+    );
+
   return (
     <main className="min-h-screen bg-[#f5f8fc] text-slate-950">
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6 lg:px-10">
@@ -342,9 +456,12 @@ export default function Home() {
             </p>
           </div>
         </div>
-          <button onClick={() => setScreen("tanker")} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm">
-            Request a tanker
-          </button>
+        <button
+          onClick={() => setScreen("requests")}
+          className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm"
+        >
+          My requests
+        </button>
       </nav>
       <section className="mx-auto max-w-7xl px-6 pb-10 pt-8 lg:px-10 lg:pt-16">
         <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
@@ -366,6 +483,12 @@ export default function Home() {
               className="mt-8 rounded-xl bg-[#0d6efd] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-200 transition hover:bg-blue-700"
             >
               Report a problem
+            </button>
+            <button
+              onClick={() => setScreen("tanker")}
+              className="ml-3 mt-8 rounded-xl border border-slate-200 bg-white px-5 py-3.5 text-sm font-bold text-slate-700 shadow-sm transition hover:border-blue-200 hover:text-blue-700"
+            >
+              Request a tanker
             </button>
           </div>
           <div className="relative overflow-hidden rounded-[2rem] bg-[#0d6efd] p-8 text-white shadow-2xl shadow-blue-200 sm:p-10">
