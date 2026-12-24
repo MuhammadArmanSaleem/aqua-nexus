@@ -11,7 +11,8 @@ type Screen =
   | "tanker"
   | "tanker-success"
   | "requests"
-  | "alerts";
+  | "alerts"
+  | "admin";
 const categories: { icon: string; label: Category; help: string }[] = [
   { icon: "💧", label: "Leakage", help: "Broken pipe or leaking water line" },
   { icon: "🌧️", label: "Flooding", help: "Rainwater collected on your street" },
@@ -67,6 +68,33 @@ const alerts = [
     x: "46%",
     y: "75%",
     color: "bg-amber-500",
+  },
+];
+
+const adminReports = [
+  {
+    id: "AN-2148",
+    issue: "Street flooding",
+    area: "Korangi Crossing",
+    priority: "Emergency",
+    status: "Team assigned",
+    icon: "🌧️",
+  },
+  {
+    id: "AN-3814",
+    issue: "Water line leakage",
+    area: "North Nazimabad, Block H",
+    priority: "Urgent",
+    status: "Under review",
+    icon: "💧",
+  },
+  {
+    id: "TK-1842",
+    issue: "Water tanker request",
+    area: "Gulshan-e-Iqbal, Block 7",
+    priority: "Normal",
+    status: "In progress",
+    icon: "🚚",
   },
 ];
 
@@ -432,6 +460,101 @@ export default function Home() {
       </main>
     );
 
+  if (screen === "admin")
+    return (
+      <main className="min-h-screen bg-[#f5f8fc] px-6 py-6 text-slate-950 lg:px-10">
+        <div className="mx-auto max-w-7xl">
+          <button
+            onClick={() => setScreen("home")}
+            className="mb-8 text-sm font-bold text-blue-700"
+          >
+            ← Back to AquaNexus
+          </button>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-sm font-bold text-blue-600">Response center</p>
+              <h1 className="mt-2 text-3xl font-bold tracking-tight">
+                AquaNexus operations
+              </h1>
+              <p className="mt-2 text-slate-500">
+                Prioritize and respond to Karachi water reports.
+              </p>
+            </div>
+            <span className="rounded-full bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700">
+              Demo operations view
+            </span>
+          </div>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              ["24", "Total reports", "text-blue-700"],
+              ["07", "Open flooding", "text-red-600"],
+              ["11", "Leakage reports", "text-amber-600"],
+              ["08", "Resolved today", "text-emerald-600"],
+            ].map(([value, label, tone]) => (
+              <div
+                key={label}
+                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+              >
+                <p className={`text-3xl font-bold ${tone}`}>{value}</p>
+                <p className="mt-2 text-sm font-semibold text-slate-500">
+                  {label}
+                </p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div className="flex items-center justify-between border-b border-slate-100 p-5">
+              <div>
+                <h2 className="font-bold">Recent reports</h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  Review and update community requests.
+                </p>
+              </div>
+              <button
+                onClick={() => setScreen("alerts")}
+                className="text-sm font-bold text-blue-700"
+              >
+                Open alerts map →
+              </button>
+            </div>
+            <div className="divide-y divide-slate-100">
+              {adminReports.map((report) => (
+                <div
+                  key={report.id}
+                  className="flex flex-wrap items-center gap-4 p-5"
+                >
+                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-blue-50 text-xl">
+                    {report.icon}
+                  </span>
+                  <div className="min-w-[180px] flex-1">
+                    <p className="font-bold">{report.issue}</p>
+                    <p className="mt-1 text-sm text-slate-500">
+                      {report.id} · {report.area}
+                    </p>
+                  </div>
+                  <span
+                    className={`rounded-full px-3 py-1 text-xs font-bold ${report.priority === "Emergency" ? "bg-red-50 text-red-700" : report.priority === "Urgent" ? "bg-amber-50 text-amber-700" : "bg-slate-100 text-slate-600"}`}
+                  >
+                    {report.priority}
+                  </span>
+                  <select
+                    defaultValue={report.status}
+                    className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-600"
+                  >
+                    <option>Submitted</option>
+                    <option>Under review</option>
+                    <option>Team assigned</option>
+                    <option>In progress</option>
+                    <option>Resolved</option>
+                  </select>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </main>
+    );
+
   if (screen === "alerts")
     return (
       <main className="min-h-screen bg-[#f5f8fc] px-6 py-6 text-slate-950 lg:px-10">
@@ -667,6 +790,12 @@ export default function Home() {
               className="ml-3 mt-8 rounded-xl border border-slate-200 bg-white px-5 py-3.5 text-sm font-bold text-slate-700 shadow-sm transition hover:border-blue-200 hover:text-blue-700"
             >
               View alerts map
+            </button>
+            <button
+              onClick={() => setScreen("admin")}
+              className="ml-3 mt-8 rounded-xl border border-slate-200 bg-white px-5 py-3.5 text-sm font-bold text-slate-700 shadow-sm transition hover:border-blue-200 hover:text-blue-700"
+            >
+              Open response center
             </button>
           </div>
           <div className="relative overflow-hidden rounded-[2rem] bg-[#0d6efd] p-8 text-white shadow-2xl shadow-blue-200 sm:p-10">
