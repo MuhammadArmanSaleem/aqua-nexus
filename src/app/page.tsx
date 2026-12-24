@@ -5,7 +5,13 @@ import { FormEvent, useState } from "react";
 type Category =
   "Leakage" | "Flooding" | "Water shortage" | "Contaminated water";
 type Screen =
-  "home" | "report" | "success" | "tanker" | "tanker-success" | "requests";
+  | "home"
+  | "report"
+  | "success"
+  | "tanker"
+  | "tanker-success"
+  | "requests"
+  | "alerts";
 const categories: { icon: string; label: Category; help: string }[] = [
   { icon: "💧", label: "Leakage", help: "Broken pipe or leaking water line" },
   { icon: "🌧️", label: "Flooding", help: "Rainwater collected on your street" },
@@ -18,6 +24,49 @@ const categories: { icon: string; label: Category; help: string }[] = [
     icon: "⚠️",
     label: "Contaminated water",
     help: "Dirty, unsafe or unusual water",
+  },
+];
+
+const alerts = [
+  {
+    id: 1,
+    title: "Street flooding",
+    area: "Korangi Crossing",
+    category: "Flooding",
+    urgency: "Emergency",
+    x: "25%",
+    y: "60%",
+    color: "bg-red-500",
+  },
+  {
+    id: 2,
+    title: "Water line leakage",
+    area: "North Nazimabad, Block H",
+    category: "Leakage",
+    urgency: "Urgent",
+    x: "58%",
+    y: "28%",
+    color: "bg-blue-500",
+  },
+  {
+    id: 3,
+    title: "No water supply",
+    area: "Gulshan-e-Iqbal, Block 7",
+    category: "Water shortage",
+    urgency: "Normal",
+    x: "70%",
+    y: "52%",
+    color: "bg-violet-500",
+  },
+  {
+    id: 4,
+    title: "Rainwater accumulation",
+    area: "Malir Cantt",
+    category: "Flooding",
+    urgency: "Urgent",
+    x: "46%",
+    y: "75%",
+    color: "bg-amber-500",
   },
 ];
 
@@ -86,6 +135,8 @@ export default function Home() {
   const [quantity, setQuantity] = useState("1,000 gallons");
   const [reason, setReason] = useState("No water supply");
   const [deliveryTime, setDeliveryTime] = useState("As soon as possible");
+  const [alertFilter, setAlertFilter] = useState("All issues");
+  const [selectedAlert, setSelectedAlert] = useState(alerts[0]);
 
   function submitReport(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -381,6 +432,127 @@ export default function Home() {
       </main>
     );
 
+  if (screen === "alerts")
+    return (
+      <main className="min-h-screen bg-[#f5f8fc] px-6 py-6 text-slate-950 lg:px-10">
+        <div className="mx-auto max-w-7xl">
+          <button
+            onClick={() => setScreen("home")}
+            className="mb-8 text-sm font-bold text-blue-700"
+          >
+            ← Back to AquaNexus
+          </button>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-sm font-bold text-blue-600">Community view</p>
+              <h1 className="mt-2 text-3xl font-bold tracking-tight">
+                Karachi water alerts
+              </h1>
+              <p className="mt-2 text-slate-500">
+                See reported water and rain problems near the city’s
+                communities.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {["All issues", "Flooding", "Leakage", "Water shortage"].map(
+                (filter) => (
+                  <button
+                    key={filter}
+                    onClick={() => setAlertFilter(filter)}
+                    className={`rounded-full px-3 py-2 text-xs font-bold ${alertFilter === filter ? "bg-blue-600 text-white" : "bg-white text-slate-600 shadow-sm"}`}
+                  >
+                    {filter}
+                  </button>
+                ),
+              )}
+            </div>
+          </div>
+          <div className="mt-8 grid gap-5 lg:grid-cols-[1.5fr_0.8fr]">
+            <div className="relative min-h-[520px] overflow-hidden rounded-[2rem] border border-slate-200 bg-[#dcecf2] shadow-sm">
+              <div
+                className="absolute inset-0 opacity-60"
+                style={{
+                  backgroundImage:
+                    "linear-gradient(30deg, transparent 48%, #b8d6df 49%, #b8d6df 50%, transparent 51%), linear-gradient(120deg, transparent 48%, #b8d6df 49%, #b8d6df 50%, transparent 51%)",
+                  backgroundSize: "110px 90px",
+                }}
+              />
+              <div className="absolute left-[12%] top-[18%] h-[70%] w-[74%] rotate-[-10deg] rounded-[45%] border-[18px] border-white/70 bg-[#c8e3e9]/70" />
+              <p className="absolute left-6 top-6 rounded-full bg-white/90 px-3 py-2 text-xs font-bold text-slate-600 shadow-sm">
+                Karachi · {alerts.length} active reports
+              </p>
+              {alerts
+                .filter(
+                  (item) =>
+                    alertFilter === "All issues" ||
+                    item.category === alertFilter,
+                )
+                .map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => setSelectedAlert(item)}
+                    style={{ left: item.x, top: item.y }}
+                    className="absolute -translate-x-1/2 -translate-y-1/2"
+                  >
+                    <span
+                      className={`grid h-11 w-11 place-items-center rounded-full border-4 border-white ${item.color} text-white shadow-lg transition hover:scale-110`}
+                    >
+                      !
+                    </span>
+                  </button>
+                ))}
+            </div>
+            <div className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+              <p className="text-xs font-bold uppercase tracking-widest text-slate-400">
+                Selected alert
+              </p>
+              <div className="mt-5 flex items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-xl font-bold">{selectedAlert.title}</h2>
+                  <p className="mt-1 text-sm text-slate-500">
+                    {selectedAlert.area}
+                  </p>
+                </div>
+                <span
+                  className={`rounded-full px-2.5 py-1 text-xs font-bold ${selectedAlert.urgency === "Emergency" ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-700"}`}
+                >
+                  {selectedAlert.urgency}
+                </span>
+              </div>
+              <div className="mt-7 space-y-4 border-t border-slate-100 pt-5">
+                <div>
+                  <p className="text-xs font-semibold text-slate-400">
+                    Issue type
+                  </p>
+                  <p className="mt-1 font-bold">{selectedAlert.category}</p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-slate-400">
+                    Reported
+                  </p>
+                  <p className="mt-1 font-bold">Today, 10:42 AM</p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-slate-400">
+                    Current status
+                  </p>
+                  <p className="mt-1 font-bold text-blue-700">
+                    Response team notified
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setScreen("report")}
+                className="mt-8 w-full rounded-xl bg-[#0d6efd] px-4 py-3 text-sm font-bold text-white"
+              >
+                Report a similar problem
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
+    );
+
   if (screen === "requests")
     return (
       <main className="min-h-screen bg-[#f5f8fc] px-6 py-6 text-slate-950 lg:px-10">
@@ -489,6 +661,12 @@ export default function Home() {
               className="ml-3 mt-8 rounded-xl border border-slate-200 bg-white px-5 py-3.5 text-sm font-bold text-slate-700 shadow-sm transition hover:border-blue-200 hover:text-blue-700"
             >
               Request a tanker
+            </button>
+            <button
+              onClick={() => setScreen("alerts")}
+              className="ml-3 mt-8 rounded-xl border border-slate-200 bg-white px-5 py-3.5 text-sm font-bold text-slate-700 shadow-sm transition hover:border-blue-200 hover:text-blue-700"
+            >
+              View alerts map
             </button>
           </div>
           <div className="relative overflow-hidden rounded-[2rem] bg-[#0d6efd] p-8 text-white shadow-2xl shadow-blue-200 sm:p-10">
