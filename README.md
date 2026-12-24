@@ -1,6 +1,6 @@
-# Paani Alert
+# AquaNexus
 
-Paani Alert is a Karachi-focused civic water and rain problem reporting platform built for the Saylani Mass IT hackathon track:
+AquaNexus is a Karachi-focused civic water and rain problem reporting platform built for the Saylani Mass IT hackathon track:
 
 > **Paani Alert – Water and Rain**
 
@@ -8,7 +8,7 @@ Residents can report water leakages, flooding, water shortages and other water-r
 
 ## Hackathon problem
 
-Karachi communities face water shortages, leaking lines, rainwater flooding and limited access to timely support. Paani Alert brings reporting, tracking and response into one simple flow.
+Karachi communities face water shortages, leaking lines, rainwater flooding and limited access to timely support. AquaNexus brings reporting, tracking and response into one simple flow.
 
 ## MVP features
 
@@ -21,7 +21,7 @@ Karachi communities face water shortages, leaking lines, rainwater flooding and 
 
 ## Judging criteria alignment
 
-| Criterion | How Paani Alert addresses it |
+| Criterion | How AquaNexus addresses it |
 | --- | --- |
 | Problem understanding | Focuses on Karachi's water shortages, leakages, flooding and accessibility problems. |
 | Innovation | Combines citizen reporting, location-based alerts, tanker requests and response prioritization. |
