@@ -25,3 +25,65 @@ export function saveRequest(request: StoredRequest) {
     // The demo remains usable even when browser storage is unavailable.
   }
 }
+import { supabase } from "../lib/supabase";
+
+export async function createRequest(request: StoredRequest) {
+  if (supabase) {
+    const table = request.kind === "tanker" ? "tanker_requests" : "reports";
+    const payload =
+      request.kind === "tanker"
+        ? {
+            id: request.id,
+            area: request.area,
+            status: request.status,
+            created_at: request.createdAt,
+            title: request.title,
+          }
+        : {
+            id: request.id,
+            category: request.title.replace(" report", ""),
+            area: request.area,
+            status: request.status,
+            created_at: request.createdAt,
+            description: "",
+          };
+    const { error } = await supabase
+      .from(table)
+      .insert(payload as unknown as Record<string, string>);
+    if (error) throw error;
+  }
+  saveRequest(request);
+}
+
+export async function loadRequests() {
+  if (!supabase) return readRequests();
+  const [reports, tankers] = await Promise.all([
+    supabase
+      .from("reports")
+      .select("id, category, area, status, created_at")
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("tanker_requests")
+      .select("id, area, status, created_at")
+      .order("created_at", { ascending: false }),
+  ]);
+  if (reports.error || tankers.error) throw reports.error || tankers.error;
+  return [
+    ...(reports.data ?? []).map((r) => ({
+      id: r.id,
+      kind: "complaint" as const,
+      title: `${r.category} report`,
+      area: r.area,
+      status: r.status,
+      createdAt: r.created_at,
+    })),
+    ...(tankers.data ?? []).map((r) => ({
+      id: r.id,
+      kind: "tanker" as const,
+      title: "Water tanker request",
+      area: r.area,
+      status: r.status,
+      createdAt: r.created_at,
+    })),
+  ].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
