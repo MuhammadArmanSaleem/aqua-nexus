@@ -95,7 +95,6 @@ export default function Home() {
   const [description, setDescription] = useState("");
   const [urgency, setUrgency] = useState("Normal");
   const [complaintId, setComplaintId] = useState("");
-  const [fileName, setFileName] = useState("");
   const [tankerId, setTankerId] = useState("");
   const [tankerArea, setTankerArea] = useState("");
   const [quantity, setQuantity] = useState("1,000 gallons");
@@ -108,13 +107,15 @@ export default function Home() {
     area: "Submit a report to see it here",
     category: "No active issue",
     urgency: "Normal",
+    createdAt: "",
+    status: "No report selected",
     x: "50%",
     y: "50%",
     color: "bg-slate-400",
   });
   const [storedRequests, setStoredRequests] = useState<StoredRequest[]>([]);
   const [dataError, setDataError] = useState("");
-  const liveAlerts = storedRequests.map((request, index) => ({
+  const liveAlerts = storedRequests.filter((request) => request.status !== "Resolved").map((request, index) => ({
     id: index + 1,
     title: request.title,
     area: request.area,
@@ -122,7 +123,9 @@ export default function Home() {
       request.kind === "tanker"
         ? "Water tanker"
         : request.title.replace(" report", ""),
-    urgency: "Normal",
+    urgency: request.urgency || "Normal",
+    createdAt: request.createdAt,
+    status: request.status,
     x: `${24 + ((index * 19) % 58)}%`,
     y: `${25 + ((index * 23) % 55)}%`,
     color: request.kind === "tanker" ? "bg-emerald-500" : "bg-blue-500",
@@ -330,28 +333,10 @@ export default function Home() {
                   ))}
                 </div>
               </div>
-              <div>
-                <label htmlFor="photo" className="text-sm font-bold">
-                  Add a photo{" "}
-                  <span className="font-normal text-slate-400">(optional)</span>
-                </label>
-                <label
-                  htmlFor="photo"
-                  className="mt-2 flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-slate-300 p-4 text-sm text-slate-500 hover:border-blue-400 hover:bg-blue-50"
-                >
-                  <span className="text-xl">📷</span>
-                  {fileName || "Upload a photo of the issue"}
-                  <input
-                    id="photo"
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) =>
-                      setFileName(e.target.files?.[0]?.name || "")
-                    }
-                  />
-                </label>
-              </div>
+              <p className="rounded-xl bg-slate-50 p-3 text-xs text-slate-500">
+                Photo attachments will be available in a future update. For
+                now, include important visual details in the description.
+              </p>
               <button
                 type="submit"
                 className="w-full rounded-xl bg-[#0d6efd] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-200 transition hover:bg-blue-700"
@@ -833,14 +818,19 @@ export default function Home() {
                   <p className="text-xs font-semibold text-slate-400">
                     Reported
                   </p>
-                  <p className="mt-1 font-bold">Today, 10:42 AM</p>
+                  <p className="mt-1 font-bold">
+                    {new Date(selectedAlert.createdAt).toLocaleString("en-PK", {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    })}
+                  </p>
                 </div>
                 <div>
                   <p className="text-xs font-semibold text-slate-400">
                     Current status
                   </p>
                   <p className="mt-1 font-bold text-blue-700">
-                    Response team notified
+                    {selectedAlert.status}
                   </p>
                 </div>
               </div>
