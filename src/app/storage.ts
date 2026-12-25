@@ -45,7 +45,6 @@ export async function createRequest(request: StoredRequest) {
             area: request.area,
             status: request.status,
             created_at: request.createdAt,
-            title: request.title,
             quantity: request.quantity,
             reason: request.reason,
             delivery_time: request.deliveryTime,
