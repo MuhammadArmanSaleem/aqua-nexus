@@ -204,6 +204,7 @@ export default function Home() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");
+  const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
   const [statusError, setStatusError] = useState("");
 
   useEffect(() => {
@@ -218,18 +219,22 @@ export default function Home() {
       setAuthError("Add Supabase environment variables first.");
       return;
     }
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    const { data, error } =
+      authMode === "signup"
+        ? await supabase.auth.signUp({ email, password })
+        : await supabase.auth.signInWithPassword({ email, password });
     if (error) setAuthError(error.message);
     else if (data.user) {
       setAuthUser({
         email: data.user.email,
-        role: data.user.user_metadata?.role,
+        role: data.user.user_metadata?.role || "citizen",
       });
-      setAuthError("");
-      setScreen("home");
+      if (authMode === "signup" && !data.session)
+        setAuthError("Account created. Confirm your email, then sign in.");
+      else {
+        setAuthError("");
+        setScreen("home");
+      }
     }
   }
 
@@ -601,19 +606,20 @@ export default function Home() {
           onSubmit={signIn}
           className="w-full max-w-md rounded-[2rem] border border-slate-200 bg-white p-8 shadow-sm"
         >
-          <p className="text-sm font-bold text-blue-600">
-            AquaNexus staff access
-          </p>
+          <p className="text-sm font-bold text-blue-600">AquaNexus account</p>
           <h1 className="mt-2 text-3xl font-bold">
-            Sign in to Response Center
+            {authMode === "signin"
+              ? "Sign in to AquaNexus"
+              : "Create your AquaNexus account"}
           </h1>
           <p className="mt-2 text-sm text-slate-500">
-            Only authorized response staff can manage reports.
+            Citizens can submit and track requests. Staff accounts can access
+            the Response Center.
           </p>
           <input
             required
             type="email"
-            placeholder="Staff email"
+            placeholder="Email address"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="mt-8 w-full rounded-xl border border-slate-200 px-4 py-3"
@@ -632,7 +638,19 @@ export default function Home() {
             </p>
           )}
           <button className="mt-5 w-full rounded-xl bg-[#0d6efd] px-4 py-3 font-bold text-white">
-            Sign in
+            {authMode === "signin" ? "Sign in" : "Create account"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setAuthMode(authMode === "signin" ? "signup" : "signin");
+              setAuthError("");
+            }}
+            className="mt-4 w-full text-sm font-bold text-blue-700"
+          >
+            {authMode === "signin"
+              ? "Create a citizen account"
+              : "Already have an account? Sign in"}
           </button>
           <button
             type="button"
@@ -942,6 +960,14 @@ export default function Home() {
           >
             My requests
           </button>
+          {!authUser && (
+            <button
+              onClick={() => setScreen("auth")}
+              className="rounded-full px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50"
+            >
+              Sign in
+            </button>
+          )}
           <button
             onClick={() => setScreen("alerts")}
             className="hidden rounded-full px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-white hover:text-blue-700 sm:block"
