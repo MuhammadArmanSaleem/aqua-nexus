@@ -1,7 +1,12 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { createRequest, loadRequests, StoredRequest } from "./storage";
+import {
+  createRequest,
+  loadRequests,
+  StoredRequest,
+  updateRequestStatus,
+} from "./storage";
 import { supabase } from "../lib/supabase";
 
 type Category =
@@ -199,6 +204,7 @@ export default function Home() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");
+  const [statusError, setStatusError] = useState("");
 
   useEffect(() => {
     loadRequests()
@@ -716,6 +722,22 @@ export default function Home() {
                   </span>
                   <select
                     defaultValue={report.status}
+                    onChange={(event) => {
+                      const status = event.target.value;
+                      updateRequestStatus(report.id, report.kind, status)
+                        .then(() =>
+                          setStoredRequests((current) =>
+                            current.map((item) =>
+                              item.id === report.id
+                                ? { ...item, status }
+                                : item,
+                            ),
+                          ),
+                        )
+                        .catch(() =>
+                          setStatusError("Could not update this request."),
+                        );
+                    }}
                     className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-600"
                   >
                     <option>Submitted</option>
@@ -727,6 +749,11 @@ export default function Home() {
                 </div>
               ))}
             </div>
+            {statusError && (
+              <p className="p-4 text-sm font-semibold text-red-600">
+                {statusError}
+              </p>
+            )}
           </div>
         </div>
       </main>
