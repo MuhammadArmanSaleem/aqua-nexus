@@ -1,7 +1,3 @@
-npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
-npm warn exec The following package was not found and will be installed: prettier@3.10.3
-[main eddae2e] security: attach requests to authenticated users
- 2 files changed, 26 insertions(+)
 export type StoredRequest = {
   id: string;
   kind: "complaint" | "tanker";
@@ -9,6 +5,11 @@ export type StoredRequest = {
   area: string;
   status: string;
   createdAt: string;
+  description?: string;
+  urgency?: string;
+  quantity?: string;
+  reason?: string;
+  deliveryTime?: string;
 };
 
 const KEY = "aquanexus.requests.v1";
@@ -45,6 +46,9 @@ export async function createRequest(request: StoredRequest) {
             status: request.status,
             created_at: request.createdAt,
             title: request.title,
+            quantity: request.quantity,
+            reason: request.reason,
+            delivery_time: request.deliveryTime,
           }
         : {
             id: request.id,
@@ -53,7 +57,8 @@ export async function createRequest(request: StoredRequest) {
             area: request.area,
             status: request.status,
             created_at: request.createdAt,
-            description: "",
+            description: request.description || "",
+            urgency: request.urgency || "Normal",
           };
     const { error } = await supabase
       .from(table)
@@ -68,11 +73,11 @@ export async function loadRequests() {
   const [reports, tankers] = await Promise.all([
     supabase
       .from("reports")
-      .select("id, category, area, status, created_at")
+      .select("id, category, area, description, urgency, status, created_at")
       .order("created_at", { ascending: false }),
     supabase
       .from("tanker_requests")
-      .select("id, area, status, created_at")
+      .select("id, area, quantity, reason, delivery_time, status, created_at")
       .order("created_at", { ascending: false }),
   ]);
   if (reports.error || tankers.error) throw reports.error || tankers.error;
@@ -83,6 +88,8 @@ export async function loadRequests() {
       title: `${r.category} report`,
       area: r.area,
       status: r.status,
+      description: r.description,
+      urgency: r.urgency,
       createdAt: r.created_at,
     })),
     ...(tankers.data ?? []).map((r) => ({
@@ -91,6 +98,9 @@ export async function loadRequests() {
       title: "Water tanker request",
       area: r.area,
       status: r.status,
+      quantity: r.quantity,
+      reason: r.reason,
+      deliveryTime: r.delivery_time,
       createdAt: r.created_at,
     })),
   ].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
