@@ -1,3 +1,7 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm warn exec The following package was not found and will be installed: prettier@3.10.3
+[main eddae2e] security: attach requests to authenticated users
+ 2 files changed, 26 insertions(+)
 export type StoredRequest = {
   id: string;
   kind: "complaint" | "tanker";
@@ -29,11 +33,14 @@ import { supabase } from "../lib/supabase";
 
 export async function createRequest(request: StoredRequest) {
   if (supabase) {
+    const { data: auth } = await supabase.auth.getUser();
+    if (!auth.user) throw new Error("Sign in is required to submit a request.");
     const table = request.kind === "tanker" ? "tanker_requests" : "reports";
     const payload =
       request.kind === "tanker"
         ? {
             id: request.id,
+            user_id: auth.user.id,
             area: request.area,
             status: request.status,
             created_at: request.createdAt,
@@ -41,6 +48,7 @@ export async function createRequest(request: StoredRequest) {
           }
         : {
             id: request.id,
+            user_id: auth.user.id,
             category: request.title.replace(" report", ""),
             area: request.area,
             status: request.status,
