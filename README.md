@@ -1,6 +1,6 @@
-# AquaNexus
+# Paani Alert
 
-AquaNexus is a Karachi-focused civic water and rain problem reporting platform built for the Saylani Mass IT hackathon track:
+Paani Alert is a Karachi-focused civic water and rain problem reporting platform built for the Saylani Mass IT hackathon track:
 
 > **Paani Alert – Water and Rain**
 
@@ -8,7 +8,7 @@ Residents can report water leakages, flooding, water shortages and other water-r
 
 ## Hackathon problem
 
-Karachi communities face water shortages, leaking lines, rainwater flooding and limited access to timely support. AquaNexus brings reporting, tracking and response into one simple flow.
+Karachi communities face water shortages, leaking lines, rainwater flooding and limited access to timely support. Paani Alert brings reporting, tracking and response into one simple flow.
 
 ## MVP features
 
@@ -21,7 +21,7 @@ Karachi communities face water shortages, leaking lines, rainwater flooding and 
 
 ## Judging criteria alignment
 
-| Criterion | How AquaNexus addresses it |
+| Criterion | How Paani Alert addresses it |
 | --- | --- |
 | Problem understanding | Focuses on Karachi's water shortages, leakages, flooding and accessibility problems. |
 | Innovation | Combines citizen reporting, location-based alerts, tanker requests and response prioritization. |
@@ -64,10 +64,3 @@ npm run build
 
 The hackathon MVP uses controlled demo data so the complete product journey can be demonstrated reliably. A production version would connect reports, locations, images, notifications and tanker dispatch to a secure backend with role-based access.
 
-
-
-## Standalone end-to-end demo
-
-Open [public/AquaNexus.html](public/AquaNexus.html) locally in Chrome or visit /AquaNexus.html on the running Next.js server. This separate demo stores cases in this browser only. Submit a report, filter the map, update the case under Response, look it up under Track and request a tanker. No real dispatch or sensor data. The schematic map shows open cases alongside simulated risk scores and illustrative basin capacity, not measured water recovery.
-
-Optional local AI demo: set GEMINI_API_KEY and optionally GEMINI_MODEL in .env.local and restart Next.js. Use fictional input. Suggestions send the message to Gemini. Explanations send the zone. Manual entry works without credentials. Leave keys unset on public instances until access and rate controls are added.
