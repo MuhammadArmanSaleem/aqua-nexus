@@ -268,6 +268,8 @@ export default function Home() {
       area,
       status: "Under review",
       createdAt: new Date().toISOString(),
+      description,
+      urgency,
     };
     createRequest(request)
       .then(() => {
@@ -292,6 +294,9 @@ export default function Home() {
       area: tankerArea,
       status: "Submitted",
       createdAt: new Date().toISOString(),
+      quantity,
+      reason,
+      deliveryTime,
     };
     createRequest(request)
       .then(() => {
