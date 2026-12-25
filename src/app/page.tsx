@@ -1,7 +1,7 @@
 "use client";
 
-import { FormEvent, useState } from "react";
-import { readRequests, saveRequest, StoredRequest } from "./storage";
+import { FormEvent, useEffect, useState } from "react";
+import { createRequest, loadRequests, StoredRequest } from "./storage";
 
 type Category =
   "Leakage" | "Flooding" | "Water shortage" | "Contaminated water";
@@ -166,9 +166,14 @@ export default function Home() {
   const [deliveryTime, setDeliveryTime] = useState("As soon as possible");
   const [alertFilter, setAlertFilter] = useState("All issues");
   const [selectedAlert, setSelectedAlert] = useState(alerts[0]);
-  const [storedRequests, setStoredRequests] = useState<StoredRequest[]>(() =>
-    typeof window === "undefined" ? [] : readRequests(),
-  );
+  const [storedRequests, setStoredRequests] = useState<StoredRequest[]>([]);
+  const [dataError, setDataError] = useState("");
+
+  useEffect(() => {
+    loadRequests()
+      .then(setStoredRequests)
+      .catch(() => setDataError("Could not load requests right now."));
+  }, []);
 
   function submitReport(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -181,10 +186,17 @@ export default function Home() {
       status: "Under review",
       createdAt: new Date().toISOString(),
     };
-    saveRequest(request);
-    setStoredRequests((current) => [request, ...current]);
-    setComplaintId(id);
-    setScreen("success");
+    createRequest(request)
+      .then(() => {
+        setStoredRequests((current) => [request, ...current]);
+        setComplaintId(id);
+        setScreen("success");
+      })
+      .catch(() =>
+        setDataError(
+          "Could not save the report. Check your connection and try again.",
+        ),
+      );
   }
 
   function submitTanker(event: FormEvent<HTMLFormElement>) {
@@ -198,10 +210,17 @@ export default function Home() {
       status: "Submitted",
       createdAt: new Date().toISOString(),
     };
-    saveRequest(request);
-    setStoredRequests((current) => [request, ...current]);
-    setTankerId(id);
-    setScreen("tanker-success");
+    createRequest(request)
+      .then(() => {
+        setStoredRequests((current) => [request, ...current]);
+        setTankerId(id);
+        setScreen("tanker-success");
+      })
+      .catch(() =>
+        setDataError(
+          "Could not save the tanker request. Check your connection and try again.",
+        ),
+      );
   }
 
   if (screen === "report") {
@@ -224,6 +243,11 @@ export default function Home() {
               needed.
             </p>
             <form onSubmit={submitReport} className="mt-8 space-y-7">
+              {dataError && (
+                <p className="rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-700">
+                  {dataError}
+                </p>
+              )}
               <div>
                 <label className="text-sm font-bold">
                   What would you like to report?
@@ -377,6 +401,11 @@ export default function Home() {
               the response team.
             </p>
             <form onSubmit={submitTanker} className="mt-8 space-y-6">
+              {dataError && (
+                <p className="rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-700">
+                  {dataError}
+                </p>
+              )}
               <div>
                 <label htmlFor="tanker-area" className="text-sm font-bold">
                   Delivery location
@@ -721,24 +750,10 @@ export default function Home() {
           </p>
           <div className="mt-8 space-y-4">
             {storedRequests.length === 0 ? (
-              <>
-                <RequestCard
-                  icon="🌧️"
-                  title="Street flooding report"
-                  id="AN-2148"
-                  location="Gulshan-e-Iqbal, Block 7"
-                  status="Team assigned"
-                  type="Complaint"
-                />
-                <RequestCard
-                  icon="🚚"
-                  title="Water tanker request"
-                  id="TK-1842"
-                  location="North Nazimabad, Block H"
-                  status="In progress"
-                  type="Tanker"
-                />
-              </>
+              <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
+                No requests yet. Submit a report or tanker request to see it
+                here.
+              </div>
             ) : (
               storedRequests.map((request) => (
                 <RequestCard
