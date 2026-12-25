@@ -208,9 +208,20 @@ export default function Home() {
   const [statusError, setStatusError] = useState("");
 
   useEffect(() => {
-    loadRequests()
-      .then(setStoredRequests)
-      .catch(() => setDataError("Could not load requests right now."));
+    if (!supabase) return;
+    const client = supabase;
+    client.auth.getUser().then(async ({ data }) => {
+      if (!data.user) return;
+      const { data: profile } = await client
+        .from("profiles")
+        .select("role")
+        .eq("id", data.user.id)
+        .maybeSingle();
+      setAuthUser({ email: data.user.email, role: profile?.role || "citizen" });
+      loadRequests()
+        .then(setStoredRequests)
+        .catch(() => setDataError("Could not load requests right now."));
+    });
   }, []);
 
   async function signIn(event: FormEvent<HTMLFormElement>) {
@@ -225,10 +236,12 @@ export default function Home() {
         : await supabase.auth.signInWithPassword({ email, password });
     if (error) setAuthError(error.message);
     else if (data.user) {
-      setAuthUser({
-        email: data.user.email,
-        role: data.user.user_metadata?.role || "citizen",
-      });
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", data.user.id)
+        .maybeSingle();
+      setAuthUser({ email: data.user.email, role: profile?.role || "citizen" });
       if (authMode === "signup" && !data.session)
         setAuthError("Account created. Confirm your email, then sign in.");
       else {
@@ -236,6 +249,13 @@ export default function Home() {
         setScreen("home");
       }
     }
+  }
+
+  async function signOut() {
+    await supabase?.auth.signOut();
+    setAuthUser(null);
+    setStoredRequests([]);
+    setScreen("home");
   }
 
   function submitReport(event: FormEvent<HTMLFormElement>) {
@@ -966,6 +986,14 @@ export default function Home() {
               className="rounded-full px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50"
             >
               Sign in
+            </button>
+          )}
+          {authUser && (
+            <button
+              onClick={signOut}
+              className="rounded-full px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-white"
+            >
+              Sign out
             </button>
           )}
           <button
