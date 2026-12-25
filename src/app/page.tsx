@@ -143,6 +143,15 @@ export default function Home() {
   const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
   const [statusError, setStatusError] = useState("");
 
+  async function refreshRequests() {
+    try {
+      setStoredRequests(await loadRequests());
+      setDataError("");
+    } catch {
+      setDataError("Could not load requests right now.");
+    }
+  }
+
   useEffect(() => {
     if (!supabase) return;
     const client = supabase;
@@ -154,9 +163,7 @@ export default function Home() {
         .eq("id", data.user.id)
         .maybeSingle();
       setAuthUser({ email: data.user.email, role: profile?.role || "citizen" });
-      loadRequests()
-        .then(setStoredRequests)
-        .catch(() => setDataError("Could not load requests right now."));
+      refreshRequests();
     });
   }, []);
 
@@ -182,6 +189,7 @@ export default function Home() {
         setAuthError("Account created. Confirm your email, then sign in.");
       else {
         setAuthError("");
+        await refreshRequests();
         setScreen("home");
       }
     }
@@ -191,6 +199,18 @@ export default function Home() {
     await supabase?.auth.signOut();
     setAuthUser(null);
     setStoredRequests([]);
+    setSelectedAlert({
+      id: 0,
+      title: "No report selected",
+      area: "Submit a report to see it here",
+      category: "No active issue",
+      urgency: "Normal",
+      createdAt: "",
+      status: "No report selected",
+      x: "50%",
+      y: "50%",
+      color: "bg-slate-400",
+    });
     setScreen("home");
   }
 
@@ -930,12 +950,14 @@ export default function Home() {
           >
             Alerts map
           </button>
-          <button
-            onClick={() => setScreen("admin")}
-            className="hidden rounded-full px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-white hover:text-blue-700 lg:block"
-          >
-            Response center
-          </button>
+          {authUser?.role && ["admin", "response_team"].includes(authUser.role) && (
+            <button
+              onClick={() => setScreen("admin")}
+              className="hidden rounded-full px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-white hover:text-blue-700 lg:block"
+            >
+              Response center
+            </button>
+          )}
         </div>
       </nav>
       <section className="mx-auto max-w-7xl px-6 pb-10 pt-8 lg:px-10 lg:pt-16">
@@ -971,12 +993,14 @@ export default function Home() {
             >
               View alerts map
             </button>
-            <button
-              onClick={() => setScreen("admin")}
-              className="ml-3 mt-8 rounded-xl border border-slate-200 bg-white px-5 py-3.5 text-sm font-bold text-slate-700 shadow-sm transition hover:border-blue-200 hover:text-blue-700"
-            >
-              Open response center
-            </button>
+            {authUser?.role && ["admin", "response_team"].includes(authUser.role) && (
+              <button
+                onClick={() => setScreen("admin")}
+                className="ml-3 mt-8 rounded-xl border border-slate-200 bg-white px-5 py-3.5 text-sm font-bold text-slate-700 shadow-sm transition hover:border-blue-200 hover:text-blue-700"
+              >
+                Open response center
+              </button>
+            )}
           </div>
           <div className="relative overflow-hidden rounded-[2rem] bg-[#0d6efd] p-8 text-white shadow-2xl shadow-blue-200 sm:p-10">
             <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full border-[28px] border-white/10" />
