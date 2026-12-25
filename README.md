@@ -1,14 +1,16 @@
-# Paani Alert
+[main ca1f56b] docs: standardize AquaNexus branding
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+# AquaNexus
 
-Paani Alert is a Karachi-focused civic water and rain problem reporting platform built for the Saylani Mass IT hackathon track:
+AquaNexus is a Karachi-focused civic water and rain problem reporting platform built for the Saylani Mass IT hackathon track:
 
-> **Paani Alert – Water and Rain**
+> **Water and Rain — Karachi civic response**
 
 Residents can report water leakages, flooding, water shortages and other water-related problems, request water tankers, and track the progress of their complaints. A response dashboard helps teams prioritize and manage reports by location, urgency and status.
 
 ## Hackathon problem
 
-Karachi communities face water shortages, leaking lines, rainwater flooding and limited access to timely support. Paani Alert brings reporting, tracking and response into one simple flow.
+Karachi communities face water shortages, leaking lines, rainwater flooding and limited access to timely support. AquaNexus brings reporting, tracking and response into one simple flow.
 
 ## MVP features
 
@@ -21,7 +23,7 @@ Karachi communities face water shortages, leaking lines, rainwater flooding and 
 
 ## Judging criteria alignment
 
-| Criterion | How Paani Alert addresses it |
+| Criterion | How AquaNexus addresses it |
 | --- | --- |
 | Problem understanding | Focuses on Karachi's water shortages, leakages, flooding and accessibility problems. |
 | Innovation | Combines citizen reporting, location-based alerts, tanker requests and response prioritization. |
@@ -59,6 +61,28 @@ Open [http://localhost:3000](http://localhost:3000).
 npm run lint
 npm run build
 ```
+
+## Supabase setup
+
+1. Create a Supabase project.
+2. Open the SQL Editor and run [`supabase/schema.sql`](supabase/schema.sql).
+3. Copy `.env.example` to `.env.local`.
+4. Add the project URL and anon key from Supabase Project Settings > API.
+5. Create a staff user in Authentication > Users.
+6. Add this user metadata to grant Response Center access:
+
+```json
+{ "role": "admin" }
+```
+
+Use `response_team` instead of `admin` for a response operator. Never expose a Supabase service-role key in the browser or in `NEXT_PUBLIC_*` variables.
+
+## Vercel setup
+
+Add the same two public variables in Vercel Project Settings > Environment Variables, then redeploy:
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 
 ## Scope note
 
