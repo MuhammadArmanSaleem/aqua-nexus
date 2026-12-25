@@ -771,12 +771,26 @@ export default function Home() {
             </p>
           </div>
         </div>
-        <button
-          onClick={() => setScreen("requests")}
-          className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm"
-        >
-          My requests
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setScreen("requests")}
+            className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm"
+          >
+            My requests
+          </button>
+          <button
+            onClick={() => setScreen("alerts")}
+            className="hidden rounded-full px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-white hover:text-blue-700 sm:block"
+          >
+            Alerts map
+          </button>
+          <button
+            onClick={() => setScreen("admin")}
+            className="hidden rounded-full px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-white hover:text-blue-700 lg:block"
+          >
+            Response center
+          </button>
+        </div>
       </nav>
       <section className="mx-auto max-w-7xl px-6 pb-10 pt-8 lg:px-10 lg:pt-16">
         <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
