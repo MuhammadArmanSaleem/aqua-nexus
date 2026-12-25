@@ -1105,6 +1105,96 @@ export default function Home() {
           ))}
         </div>
       </section>
+      <section className="border-y border-slate-200 bg-white py-16">
+        <div className="mx-auto max-w-7xl px-6 lg:px-10">
+          <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
+            <div>
+              <p className="text-sm font-bold text-blue-600">
+                Water intelligence
+              </p>
+              <h2 className="mt-2 text-3xl font-bold tracking-tight">
+                Turn every report into a clearer picture of Karachi.
+              </h2>
+              <p className="mt-4 leading-7 text-slate-600">
+                AquaNexus groups community reports by location and issue type so
+                response teams can see where water problems are growing and act
+                with better information.
+              </p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div className="rounded-2xl bg-blue-50 p-5">
+                <p className="text-3xl font-bold text-blue-700">Live</p>
+                <p className="mt-2 text-sm font-semibold text-slate-600">
+                  Community reports
+                </p>
+              </div>
+              <div className="rounded-2xl bg-emerald-50 p-5">
+                <p className="text-3xl font-bold text-emerald-700">1 view</p>
+                <p className="mt-2 text-sm font-semibold text-slate-600">
+                  For response teams
+                </p>
+              </div>
+              <div className="rounded-2xl bg-amber-50 p-5">
+                <p className="text-3xl font-bold text-amber-700">100%</p>
+                <p className="mt-2 text-sm font-semibold text-slate-600">
+                  Traceable requests
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section className="mx-auto max-w-7xl px-6 py-16 lg:px-10">
+        <div className="text-center">
+          <p className="text-sm font-bold text-blue-600">How it works</p>
+          <h2 className="mt-2 text-3xl font-bold tracking-tight">
+            From a local problem to a coordinated response.
+          </h2>
+        </div>
+        <div className="mt-10 grid gap-5 md:grid-cols-3">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-blue-100 font-bold text-blue-700">
+              1
+            </span>
+            <h3 className="mt-5 font-bold">Report the issue</h3>
+            <p className="mt-2 text-sm leading-6 text-slate-500">
+              Share the category, location, urgency and details of the water
+              problem.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-blue-100 font-bold text-blue-700">
+              2
+            </span>
+            <h3 className="mt-5 font-bold">Track your request</h3>
+            <p className="mt-2 text-sm leading-6 text-slate-500">
+              Use your account to follow the request status from submission to
+              resolution.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-blue-100 font-bold text-blue-700">
+              3
+            </span>
+            <h3 className="mt-5 font-bold">Coordinate action</h3>
+            <p className="mt-2 text-sm leading-6 text-slate-500">
+              Response teams review verified requests, prioritize them and
+              update progress.
+            </p>
+          </div>
+        </div>
+      </section>
+      <footer className="bg-slate-950 py-10 text-slate-300">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-6 sm:flex-row sm:items-center sm:justify-between lg:px-10">
+          <div>
+            <p className="text-lg font-bold text-white">AquaNexus</p>
+            <p className="mt-1 text-sm">Karachi water and rain support</p>
+          </div>
+          <p className="text-sm">
+            Built for communities that deserve a faster response.
+          </p>
+        </div>
+      </footer>
     </main>
   );
 }
