@@ -167,9 +167,31 @@ export default function Home() {
   const [reason, setReason] = useState("No water supply");
   const [deliveryTime, setDeliveryTime] = useState("As soon as possible");
   const [alertFilter, setAlertFilter] = useState("All issues");
-  const [selectedAlert, setSelectedAlert] = useState(alerts[0]);
+  const [selectedAlert, setSelectedAlert] = useState({
+    id: 0,
+    title: "No report selected",
+    area: "Submit a report to see it here",
+    category: "No active issue",
+    urgency: "Normal",
+    x: "50%",
+    y: "50%",
+    color: "bg-slate-400",
+  });
   const [storedRequests, setStoredRequests] = useState<StoredRequest[]>([]);
   const [dataError, setDataError] = useState("");
+  const liveAlerts = storedRequests.map((request, index) => ({
+    id: index + 1,
+    title: request.title,
+    area: request.area,
+    category:
+      request.kind === "tanker"
+        ? "Water tanker"
+        : request.title.replace(" report", ""),
+    urgency: "Normal",
+    x: `${24 + ((index * 19) % 58)}%`,
+    y: `${25 + ((index * 23) % 55)}%`,
+    color: request.kind === "tanker" ? "bg-emerald-500" : "bg-blue-500",
+  }));
   const [authUser, setAuthUser] = useState<{
     email?: string;
     role?: string;
@@ -675,24 +697,22 @@ export default function Home() {
               </button>
             </div>
             <div className="divide-y divide-slate-100">
-              {adminReports.map((report) => (
+              {storedRequests.map((report) => (
                 <div
                   key={report.id}
                   className="flex flex-wrap items-center gap-4 p-5"
                 >
                   <span className="grid h-11 w-11 place-items-center rounded-xl bg-blue-50 text-xl">
-                    {report.icon}
+                    {report.kind === "tanker" ? "🚚" : "💧"}
                   </span>
                   <div className="min-w-[180px] flex-1">
-                    <p className="font-bold">{report.issue}</p>
+                    <p className="font-bold">{report.title}</p>
                     <p className="mt-1 text-sm text-slate-500">
                       {report.id} · {report.area}
                     </p>
                   </div>
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs font-bold ${report.priority === "Emergency" ? "bg-red-50 text-red-700" : report.priority === "Urgent" ? "bg-amber-50 text-amber-700" : "bg-slate-100 text-slate-600"}`}
-                  >
-                    {report.priority}
+                  <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">
+                    {report.status}
                   </span>
                   <select
                     defaultValue={report.status}
@@ -759,9 +779,9 @@ export default function Home() {
               />
               <div className="absolute left-[12%] top-[18%] h-[70%] w-[74%] rotate-[-10deg] rounded-[45%] border-[18px] border-white/70 bg-[#c8e3e9]/70" />
               <p className="absolute left-6 top-6 rounded-full bg-white/90 px-3 py-2 text-xs font-bold text-slate-600 shadow-sm">
-                Karachi · {alerts.length} active reports
+                Karachi · {liveAlerts.length} active reports
               </p>
-              {alerts
+              {liveAlerts
                 .filter(
                   (item) =>
                     alertFilter === "All issues" ||
