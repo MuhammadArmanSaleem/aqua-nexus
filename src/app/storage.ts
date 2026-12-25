@@ -87,3 +87,26 @@ export async function loadRequests() {
     })),
   ].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
+
+export async function updateRequestStatus(
+  id: string,
+  kind: StoredRequest["kind"],
+  status: string,
+) {
+  if (supabase) {
+    const table = kind === "tanker" ? "tanker_requests" : "reports";
+    const { error } = await supabase
+      .from(table)
+      .update({ status })
+      .eq("id", id);
+    if (error) throw error;
+  }
+  const updated = readRequests().map((request) =>
+    request.id === id ? { ...request, status } : request,
+  );
+  try {
+    localStorage.setItem(KEY, JSON.stringify(updated));
+  } catch {
+    /* storage is optional */
+  }
+}
