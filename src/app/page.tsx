@@ -36,76 +36,6 @@ const categories: { icon: string; label: Category; help: string }[] = [
   },
 ];
 
-const alerts = [
-  {
-    id: 1,
-    title: "Street flooding",
-    area: "Korangi Crossing",
-    category: "Flooding",
-    urgency: "Emergency",
-    x: "25%",
-    y: "60%",
-    color: "bg-red-500",
-  },
-  {
-    id: 2,
-    title: "Water line leakage",
-    area: "North Nazimabad, Block H",
-    category: "Leakage",
-    urgency: "Urgent",
-    x: "58%",
-    y: "28%",
-    color: "bg-blue-500",
-  },
-  {
-    id: 3,
-    title: "No water supply",
-    area: "Gulshan-e-Iqbal, Block 7",
-    category: "Water shortage",
-    urgency: "Normal",
-    x: "70%",
-    y: "52%",
-    color: "bg-violet-500",
-  },
-  {
-    id: 4,
-    title: "Rainwater accumulation",
-    area: "Malir Cantt",
-    category: "Flooding",
-    urgency: "Urgent",
-    x: "46%",
-    y: "75%",
-    color: "bg-amber-500",
-  },
-];
-
-const adminReports = [
-  {
-    id: "AN-2148",
-    issue: "Street flooding",
-    area: "Korangi Crossing",
-    priority: "Emergency",
-    status: "Team assigned",
-    icon: "🌧️",
-  },
-  {
-    id: "AN-3814",
-    issue: "Water line leakage",
-    area: "North Nazimabad, Block H",
-    priority: "Urgent",
-    status: "Under review",
-    icon: "💧",
-  },
-  {
-    id: "TK-1842",
-    issue: "Water tanker request",
-    area: "Gulshan-e-Iqbal, Block 7",
-    priority: "Normal",
-    status: "In progress",
-    icon: "🚚",
-  },
-];
-
 function RequestCard({
   icon,
   title,
@@ -197,6 +127,9 @@ export default function Home() {
     y: `${25 + ((index * 23) % 55)}%`,
     color: request.kind === "tanker" ? "bg-emerald-500" : "bg-blue-500",
   }));
+  const resolvedCount = storedRequests.filter((request) => request.status === "Resolved").length;
+  const floodingCount = storedRequests.filter((request) => request.title.toLowerCase().includes("flood")).length;
+  const leakageCount = storedRequests.filter((request) => request.title.toLowerCase().includes("leak")).length;
   const [authUser, setAuthUser] = useState<{
     email?: string;
     role?: string;
@@ -709,15 +642,15 @@ export default function Home() {
               </p>
             </div>
             <span className="rounded-full bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700">
-              Demo operations view
+              Live operations view
             </span>
           </div>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              ["24", "Total reports", "text-blue-700"],
-              ["07", "Open flooding", "text-red-600"],
-              ["11", "Leakage reports", "text-amber-600"],
-              ["08", "Resolved today", "text-emerald-600"],
+              [String(storedRequests.length), "Total reports", "text-blue-700"],
+              [String(floodingCount), "Flooding reports", "text-red-600"],
+              [String(leakageCount), "Leakage reports", "text-amber-600"],
+              [String(resolvedCount), "Resolved reports", "text-emerald-600"],
             ].map(([value, label, tone]) => (
               <div
                 key={label}
@@ -1066,11 +999,11 @@ export default function Home() {
               </p>
               <div className="mt-10 grid grid-cols-2 gap-3">
                 <div className="rounded-2xl bg-white/15 p-4">
-                  <p className="text-2xl font-bold">24</p>
+                  <p className="text-2xl font-bold">{storedRequests.length}</p>
                   <p className="mt-1 text-xs text-blue-100">Reports received</p>
                 </div>
                 <div className="rounded-2xl bg-white/15 p-4">
-                  <p className="text-2xl font-bold">08</p>
+                  <p className="text-2xl font-bold">{resolvedCount}</p>
                   <p className="mt-1 text-xs text-blue-100">Issues resolved</p>
                 </div>
               </div>
