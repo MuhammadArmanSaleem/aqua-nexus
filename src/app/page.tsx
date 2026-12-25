@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { createRequest, loadRequests, StoredRequest } from "./storage";
+import { supabase } from "../lib/supabase";
 
 type Category =
   "Leakage" | "Flooding" | "Water shortage" | "Contaminated water";
@@ -13,7 +14,8 @@ type Screen =
   | "tanker-success"
   | "requests"
   | "alerts"
-  | "admin";
+  | "admin"
+  | "auth";
 const categories: { icon: string; label: Category; help: string }[] = [
   { icon: "💧", label: "Leakage", help: "Broken pipe or leaking water line" },
   { icon: "🌧️", label: "Flooding", help: "Rainwater collected on your street" },
@@ -168,12 +170,40 @@ export default function Home() {
   const [selectedAlert, setSelectedAlert] = useState(alerts[0]);
   const [storedRequests, setStoredRequests] = useState<StoredRequest[]>([]);
   const [dataError, setDataError] = useState("");
+  const [authUser, setAuthUser] = useState<{
+    email?: string;
+    role?: string;
+  } | null>(null);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [authError, setAuthError] = useState("");
 
   useEffect(() => {
     loadRequests()
       .then(setStoredRequests)
       .catch(() => setDataError("Could not load requests right now."));
   }, []);
+
+  async function signIn(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase) {
+      setAuthError("Add Supabase environment variables first.");
+      return;
+    }
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+    if (error) setAuthError(error.message);
+    else if (data.user) {
+      setAuthUser({
+        email: data.user.email,
+        role: data.user.user_metadata?.role,
+      });
+      setAuthError("");
+      setScreen("home");
+    }
+  }
 
   function submitReport(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -512,6 +542,78 @@ export default function Home() {
             Return home
           </button>
         </div>
+      </main>
+    );
+
+  if (
+    screen === "admin" &&
+    (!authUser || !["admin", "response_team"].includes(authUser.role || ""))
+  )
+    return (
+      <main className="grid min-h-screen place-items-center bg-[#f5f8fc] px-6 text-slate-950">
+        <div className="rounded-2xl bg-white p-8 text-center shadow-sm">
+          <h1 className="text-2xl font-bold">Staff access required</h1>
+          <p className="mt-2 text-slate-500">
+            Please sign in to open the Response Center.
+          </p>
+          <button
+            onClick={() => setScreen("auth")}
+            className="mt-5 rounded-xl bg-[#0d6efd] px-5 py-3 font-bold text-white"
+          >
+            Sign in
+          </button>
+        </div>
+      </main>
+    );
+
+  if (screen === "auth")
+    return (
+      <main className="grid min-h-screen place-items-center bg-[#f5f8fc] px-6 text-slate-950">
+        <form
+          onSubmit={signIn}
+          className="w-full max-w-md rounded-[2rem] border border-slate-200 bg-white p-8 shadow-sm"
+        >
+          <p className="text-sm font-bold text-blue-600">
+            AquaNexus staff access
+          </p>
+          <h1 className="mt-2 text-3xl font-bold">
+            Sign in to Response Center
+          </h1>
+          <p className="mt-2 text-sm text-slate-500">
+            Only authorized response staff can manage reports.
+          </p>
+          <input
+            required
+            type="email"
+            placeholder="Staff email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="mt-8 w-full rounded-xl border border-slate-200 px-4 py-3"
+          />
+          <input
+            required
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="mt-3 w-full rounded-xl border border-slate-200 px-4 py-3"
+          />
+          {authError && (
+            <p className="mt-3 text-sm font-semibold text-red-600">
+              {authError}
+            </p>
+          )}
+          <button className="mt-5 w-full rounded-xl bg-[#0d6efd] px-4 py-3 font-bold text-white">
+            Sign in
+          </button>
+          <button
+            type="button"
+            onClick={() => setScreen("home")}
+            className="mt-3 w-full text-sm font-bold text-slate-500"
+          >
+            Return to public app
+          </button>
+        </form>
       </main>
     );
 
