@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { readRequests, saveRequest, StoredRequest } from "./storage";
 
 type Category =
   "Leakage" | "Flooding" | "Water shortage" | "Contaminated water";
@@ -165,16 +166,41 @@ export default function Home() {
   const [deliveryTime, setDeliveryTime] = useState("As soon as possible");
   const [alertFilter, setAlertFilter] = useState("All issues");
   const [selectedAlert, setSelectedAlert] = useState(alerts[0]);
+  const [storedRequests, setStoredRequests] = useState<StoredRequest[]>(() =>
+    typeof window === "undefined" ? [] : readRequests(),
+  );
 
   function submitReport(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setComplaintId(`AN-${Math.floor(1000 + Math.random() * 9000)}`);
+    const id = `AN-${Math.floor(1000 + Math.random() * 9000)}`;
+    const request = {
+      id,
+      kind: "complaint" as const,
+      title: `${category} report`,
+      area,
+      status: "Under review",
+      createdAt: new Date().toISOString(),
+    };
+    saveRequest(request);
+    setStoredRequests((current) => [request, ...current]);
+    setComplaintId(id);
     setScreen("success");
   }
 
   function submitTanker(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setTankerId(`TK-${Math.floor(1000 + Math.random() * 9000)}`);
+    const id = `TK-${Math.floor(1000 + Math.random() * 9000)}`;
+    const request = {
+      id,
+      kind: "tanker" as const,
+      title: "Water tanker request",
+      area: tankerArea,
+      status: "Submitted",
+      createdAt: new Date().toISOString(),
+    };
+    saveRequest(request);
+    setStoredRequests((current) => [request, ...current]);
+    setTankerId(id);
     setScreen("tanker-success");
   }
 
@@ -694,43 +720,37 @@ export default function Home() {
             Track your reports and water delivery requests in one place.
           </p>
           <div className="mt-8 space-y-4">
-            {complaintId ? (
-              <RequestCard
-                icon="💧"
-                title={`${category} report`}
-                id={complaintId}
-                location={area}
-                status="Under review"
-                type="Complaint"
-              />
+            {storedRequests.length === 0 ? (
+              <>
+                <RequestCard
+                  icon="🌧️"
+                  title="Street flooding report"
+                  id="AN-2148"
+                  location="Gulshan-e-Iqbal, Block 7"
+                  status="Team assigned"
+                  type="Complaint"
+                />
+                <RequestCard
+                  icon="🚚"
+                  title="Water tanker request"
+                  id="TK-1842"
+                  location="North Nazimabad, Block H"
+                  status="In progress"
+                  type="Tanker"
+                />
+              </>
             ) : (
-              <RequestCard
-                icon="🌧️"
-                title="Street flooding report"
-                id="AN-2148"
-                location="Gulshan-e-Iqbal, Block 7"
-                status="Team assigned"
-                type="Complaint"
-              />
-            )}
-            {tankerId ? (
-              <RequestCard
-                icon="🚚"
-                title="Water tanker request"
-                id={tankerId}
-                location={tankerArea}
-                status="Submitted"
-                type="Tanker"
-              />
-            ) : (
-              <RequestCard
-                icon="🚚"
-                title="Water tanker request"
-                id="TK-1842"
-                location="North Nazimabad, Block H"
-                status="In progress"
-                type="Tanker"
-              />
+              storedRequests.map((request) => (
+                <RequestCard
+                  key={request.id}
+                  icon={request.kind === "tanker" ? "🚚" : "💧"}
+                  title={request.title}
+                  id={request.id}
+                  location={request.area}
+                  status={request.status}
+                  type={request.kind === "tanker" ? "Tanker" : "Complaint"}
+                />
+              ))
             )}
           </div>
         </div>
